@@ -20,7 +20,7 @@ window.addEventListener('message',e=>{
 });
 async function connect(){
  try{
- let r=await fetch('https://api.github.com/repos/kavonozos-glitch/studio-link/contents/host.txt?ref=main',{cache:'no-store',signal:AbortSignal.timeout(7000)});
+ let r=await fetch('https://api.github.com/repos/kavonozos-glitch/studio-link/contents/host.txt?ref=main&t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(7000)});
  if(!r.ok)throw Error();host=atob((await r.json()).content).trim()
  }catch{try{host=(await (await fetch('host.txt?t='+Date.now())).text()).trim()}catch{}}
  if(/^[a-z0-9-]+\.trycloudflare\.com$/.test(host)){
