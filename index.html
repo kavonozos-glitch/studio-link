@@ -3,19 +3,28 @@
 <main><b>✦　星轨手记</b><h1>游戏策划室</h1><p id="status">正在连接电脑…</p><button onclick="location.reload()">重新连接</button></main>
 <iframe hidden title="策划问卷" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-downloads"></iframe>
 <script>
-const id=location.hash.slice(1), info=document.querySelector('p'),frame=document.querySelector('iframe');
+const info=document.querySelector('p'),frame=document.querySelector('iframe');
+const storageKey='studio-link-session';
 let host='',ready=false;
 window.addEventListener('message',e=>{
- if(e.source===frame.contentWindow&&e.origin==='https://'+host&&e.data==='planner-ready'){ready=true;frame.hidden=false}
+ if(e.source!==frame.contentWindow||e.origin!=='https://'+host)return;
+ if(e.data==='planner-ready'){
+  ready=true;frame.hidden=false;
+  let token='';try{token=localStorage.getItem(storageKey)||''}catch{}
+  frame.contentWindow.postMessage({token},e.origin)
+ }
+ if(e.data==='logout'){try{localStorage.removeItem(storageKey)}catch{}}
+ if(typeof e.data?.remember==='string'&&/^[a-f0-9]{64}$/.test(e.data.remember)){
+  try{localStorage.setItem(storageKey,e.data.remember)}catch{}
+ }
 });
 async function connect(){
- if(!/^[a-f0-9]{32}$/.test(id)){info.textContent='请从手机收藏的完整链接打开策划室。';return}
  try{
  let r=await fetch('https://api.github.com/repos/kavonozos-glitch/studio-link/contents/host.txt?ref=main',{cache:'no-store',signal:AbortSignal.timeout(7000)});
  if(!r.ok)throw Error();host=atob((await r.json()).content).trim()
  }catch{try{host=(await (await fetch('host.txt?t='+Date.now())).text()).trim()}catch{}}
  if(/^[a-z0-9-]+\.trycloudflare\.com$/.test(host)){
- frame.src='https://'+host+'/'+id+'/';
+ frame.src='https://'+host+'/';
  }
  setTimeout(()=>{if(!ready){info.textContent='暂时连不上电脑。请确认电脑已联网、已登录且没有休眠，稍后将自动重试。';setTimeout(()=>{if(!ready)connect()},25000)}},12000)
 }
